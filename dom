@@ -1,0 +1,67 @@
+// Shopping Cart Functionality
+
+let cart = [];
+
+// Initialize cart
+function initCart() {
+    const items = document.querySelectorAll('.cart-item');
+    items.forEach(item => {
+        cart.push({
+            id: item.getAttribute('data-id'),
+            price: parseFloat(item.getAttribute('data-price')),
+            quantity: parseInt(item.querySelector('.quantity').textContent),
+            liked: false
+        });
+    });
+}
+
+// Update quantity
+document.addEventListener('click', (e) => {
+    if (e.target.classList.contains('btn-plus')) {
+        const item = e.target.closest('.cart-item');
+        const quantityEl = item.querySelector('.quantity');
+        const id = item.getAttribute('data-id');
+        quantityEl.textContent = parseInt(quantityEl.textContent) + 1;
+        cart.find(p => p.id === id).quantity += 1;
+        updateTotal();
+    }
+    
+    if (e.target.classList.contains('btn-minus')) {
+        const item = e.target.closest('.cart-item');
+        const quantityEl = item.querySelector('.quantity');
+        const id = item.getAttribute('data-id');
+        if (parseInt(quantityEl.textContent) > 1) {
+            quantityEl.textContent = parseInt(quantityEl.textContent) - 1;
+            cart.find(p => p.id === id).quantity -= 1;
+            updateTotal();
+        }
+    }
+    
+    // Delete item
+    if (e.target.classList.contains('btn-delete')) {
+        const item = e.target.closest('.cart-item');
+        const id = item.getAttribute('data-id');
+        cart = cart.filter(p => p.id !== id);
+        item.remove();
+        updateTotal();
+    }
+    
+    // Like item
+    if (e.target.classList.contains('btn-heart')) {
+        const item = e.target.closest('.cart-item');
+        const id = item.getAttribute('data-id');
+        const cartItem = cart.find(p => p.id === id);
+        cartItem.liked = !cartItem.liked;
+        e.target.classList.toggle('liked');
+    }
+});
+
+// Update total price
+function updateTotal() {
+    const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+    document.querySelector('.total-price').textContent = total.toFixed(2);
+}
+
+// Initialize on page load
+initCart();
+updateTotal();
